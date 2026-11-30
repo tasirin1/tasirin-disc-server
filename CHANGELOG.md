@@ -5,6 +5,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
 ### Added
 
 - Sumber game **Google Drive** (perintah owner 2026-11-30): tombol
