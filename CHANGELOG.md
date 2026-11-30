@@ -5,6 +5,16 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Lag parah streaming Google Drive** (laporan uji perangkat owner
+  2026-11-30, v0.2.0): penyebabnya setiap potongan kecil bacaan PPSSPP
+  menjadi satu perjalanan HTTPS sendiri ke Drive. Kini berkas Drive
+  diambil per **blok 1 MiB** ke cache ingatan LRU (plafon ±48 MiB),
+  potongan kecil dilayani dari cache, dan **blok berikutnya diunduh
+  diam-diam lebih dulu** (prefetch) karena bacaan game kebanyakan
+  berurutan. Mode folder lokal tidak berubah.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added

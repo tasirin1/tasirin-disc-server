@@ -91,6 +91,50 @@ object DriveClient {
         return hasil
     }
 
+    // Unduh satu potongan berkas sampai habis ke ingatan.
+    // null bila gagal / Drive menolak.
+    fun unduhPotongan(
+        token: String,
+        fileId: String,
+        awal: Long,
+        akhir: Long
+    ): ByteArray? {
+        val conn = bukaRange(token, fileId, awal, akhir) ?: return null
+        try {
+            val panjang = (akhir - awal + 1).toInt()
+            val masuk = conn.inputStream
+            val buf = ByteArray(16 * 1024)
+            // Drive kadang menjawab 200 (berkas utuh) alih-alih 206:
+            // lewati dulu byte sebelum awal.
+            if (conn.responseCode == 200) {
+                var lewati = awal
+                while (lewati > 0) {
+                    val baca = masuk.read(buf, 0, minOf(buf.size.toLong(), lewati).toInt())
+                    if (baca < 0) return null
+                    lewati -= baca
+                }
+            }
+            val keluar = java.io.ByteArrayOutputStream(panjang)
+            var sisa = panjang
+            while (sisa > 0) {
+                val baca = masuk.read(buf, 0, minOf(buf.size, sisa))
+                if (baca < 0) break
+                keluar.write(buf, 0, baca)
+                sisa -= baca
+            }
+            val data = keluar.toByteArray()
+            return if (data.isEmpty()) null else data
+        } catch (e: Exception) {
+            return null
+        } finally {
+            try {
+                conn.disconnect()
+            } catch (e: Exception) {
+                // Abaikan.
+            }
+        }
+    }
+
     // Buka sambungan unduh Range. Penganggil wajib menutup (disconnect)
     // sesudah selesai membaca inputStream-nya.
     // null bila Drive menolak (kode selain 200/206).
