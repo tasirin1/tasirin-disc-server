@@ -158,12 +158,11 @@ class DiscHttpServer(
 
     private fun layaniKepala(s: Socket, target: String) {
         val node = library.resolve(segmenDari(target))
-        val berkas = node?.file
-        if (node == null || node.isDir || berkas == null) {
+        if (node == null || node.isDir) {
             tulisTeks(s, 404, "File not found.")
             return
         }
-        val ukuran = berkas.length()
+        val ukuran = node.ukuran()
         if (ukuran <= 0) {
             tulisTeks(s, 404, "File not found.")
             return
@@ -178,12 +177,11 @@ class DiscHttpServer(
 
     private fun layaniBerkas(s: Socket, target: String, range: String?) {
         val node = library.resolve(segmenDari(target))
-        val berkas = node?.file
-        if (node == null || node.isDir || berkas == null) {
+        if (node == null || node.isDir) {
             tulisTeks(s, 404, "File not found.")
             return
         }
-        val ukuran = berkas.length()
+        val ukuran = node.ukuran()
         if (ukuran <= 0) {
             tulisTeks(s, 404, "File not found.")
             return
@@ -201,6 +199,17 @@ class DiscHttpServer(
         val akhir = cocok.groupValues[2].toLongOrNull()
         if (awal == null || akhir == null || awal < 0 || awal > akhir || akhir >= ukuran) {
             tulisTeks(s, 416, "Range goes outside of file.")
+            return
+        }
+        // Berkas Google Drive: isinya diambil dari Drive API, bukan berkas lokal.
+        val driveId = node.driveId
+        if (driveId != null) {
+            layaniBerkasDrive(s, driveId, awal, akhir, ukuran)
+            return
+        }
+        val berkas = node.file
+        if (berkas == null) {
+            tulisTeks(s, 404, "File not found.")
             return
         }
         val pfd = try {
@@ -235,6 +244,65 @@ class DiscHttpServer(
                     sisa -= baca
                 }
                 out.flush()
+            }
+        }
+    }
+
+    // Isi berkas Google Drive: minta potongan yang sama ke Drive API,
+    // lalu teruskan alirannya ke PPSSPP sebagai jawaban 206.
+    private fun layaniBerkasDrive(
+        s: Socket,
+        driveId: String,
+        awal: Long,
+        akhir: Long,
+        ukuran: Long
+    ) {
+        var token = DriveAuth.tokenBlocking(appContext)
+        var conn = token?.let { DriveClient.bukaRange(it, driveId, awal, akhir) }
+        if (conn == null) {
+            // Token mungkin baru habis: buang, lalu minta yang segar sekali lagi.
+            DriveAuth.hapus()
+            token = DriveAuth.tokenBlocking(appContext)
+            conn = token?.let { DriveClient.bukaRange(it, driveId, awal, akhir) }
+        }
+        if (conn == null) {
+            tulisTeks(s, 500, "Google Drive access failed.")
+            return
+        }
+        try {
+            val kode = conn.responseCode
+            val masuk = conn.inputStream
+            val out = s.getOutputStream()
+            val panjang = akhir - awal + 1
+            tulisKepala(
+                out, 206, "Partial Content", panjang, "application/octet-stream",
+                "Content-Range: bytes $awal-$akhir/$ukuran\r\n"
+            )
+            // Drive kadang menjawab 200 (berkas utuh) alih-alih 206:
+            // lewati dulu byte sebelum awal, lalu kirim tepat sepanjang Range.
+            var lewati = if (kode == 200) awal else 0L
+            val buf = ByteArray(16 * 1024)
+            var sisa = panjang
+            while (sisa > 0) {
+                val baca = masuk.read(buf)
+                if (baca < 0) break
+                var dari = 0
+                if (lewati > 0) {
+                    val potong = minOf(lewati, baca.toLong()).toInt()
+                    dari = potong
+                    lewati -= potong
+                    if (dari >= baca) continue
+                }
+                val kirim = minOf((baca - dari).toLong(), sisa).toInt()
+                out.write(buf, dari, kirim)
+                sisa -= kirim
+            }
+            out.flush()
+        } finally {
+            try {
+                conn.disconnect()
+            } catch (e: Exception) {
+                // Abaikan.
             }
         }
     }

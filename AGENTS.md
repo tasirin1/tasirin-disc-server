@@ -20,8 +20,10 @@ Aturan kerja untuk semua agen/kontributor di repo ini. Lingkup: seluruh tree rep
 - Bahasa UI: Indonesia. Komentar kode: Indonesia.
 - Perangkat server TIDAK boleh mensyaratkan PPSSPP terpasang — itu tujuan repo ini.
 - Port bawaan 51234 (port Remote Disc PPSSPP); fallback +1 sampai +19.
-- Tanpa dependency baru tanpa kebutuhan nyata. Saat ini hanya
-  `androidx.documentfile` (untuk SAF).
+- Tanpa dependency baru tanpa kebutuhan nyata. Saat ini:
+  `androidx.documentfile` (untuk SAF) dan `play-services-auth`
+  (login Google Drive — perintah owner 2026-11-30, izin baca-saja
+  `drive.readonly`; token hanya di ingatan, tidak disimpan).
 
 ## 3. Protokol (jangan sampai regresi)
 

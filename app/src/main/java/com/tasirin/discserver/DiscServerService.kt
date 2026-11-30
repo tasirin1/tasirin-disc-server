@@ -48,14 +48,10 @@ class DiscServerService : Service() {
         Thread {
             var sukses = false
             try {
-                val uri = Prefs.folderUri(this)
-                if (uri == null) {
-                    ServerState.error = "Folder game belum dipilih."
+                val pustaka = bangunPustaka()
+                if (pustaka == null) {
+                    // Pesan galat sudah diisi bangunPustaka().
                 } else {
-                    val pustaka = GameLibrary.scan(this, uri)
-                    if (pustaka == null) {
-                        ServerState.error = "Folder game tidak bisa dibaca. Pilih ulang foldernya."
-                    } else {
                         val srv = DiscHttpServer(this, pustaka, PORT_BAWAAN)
                         if (srv.start()) {
                             server = srv
@@ -74,7 +70,6 @@ class DiscServerService : Service() {
                             ServerState.error =
                                 "Port $PORT_BAWAAN sampai ${PORT_BAWAAN + 19} sibuk semua."
                         }
-                    }
                 }
             } catch (e: Exception) {
                 ServerState.error = "Gagal memulai: ${e.message}"
@@ -89,6 +84,35 @@ class DiscServerService : Service() {
                 stopSelf()
             }
         }.start()
+    }
+
+    // Bangun pustaka game dari sumber aktif. null = gagal (pesan galat
+    // sudah ditulis ke ServerState.error).
+    private fun bangunPustaka(): GameLibrary? {
+        if (Prefs.sumber(this) == Prefs.SUMBER_DRIVE) {
+            val token = DriveAuth.tokenBlocking(this)
+            if (token == null) {
+                ServerState.error =
+                    "Login Google Drive dulu dari aplikasi (token tidak tersedia)."
+                return null
+            }
+            val daftar = DriveClient.daftarSemua(token)
+            if (daftar == null) {
+                ServerState.error = "Daftar game Google Drive tidak bisa dibaca."
+                return null
+            }
+            return GameLibrary.dariDrive(daftar)
+        }
+        val uri = Prefs.folderUri(this)
+        if (uri == null) {
+            ServerState.error = "Folder game belum dipilih."
+            return null
+        }
+        val pustaka = GameLibrary.scan(this, uri)
+        if (pustaka == null) {
+            ServerState.error = "Folder game tidak bisa dibaca. Pilih ulang foldernya."
+        }
+        return pustaka
     }
 
     private fun hentikan() {

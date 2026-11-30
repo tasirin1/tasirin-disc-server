@@ -5,6 +5,22 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+
+- Sumber game **Google Drive** (perintah owner 2026-11-30): tombol
+  **Login Google Drive** memakai AuthorizationClient Google Play services
+  dengan izin baca-saja (`drive.readonly`). Sesudah login, daftar game
+  dibaca dari Drive API v3 (folder Drive menjadi folder di daftar PPSSPP;
+  nama yang bertabrakan diberi akhiran " (2)"), dan isi berkas diambil
+  per-Range dari Drive lalu diteruskan ke PPSSPP sebagai jawaban 206 —
+  berkas tidak diunduh utuh. Token hanya disimpan di ingatan (±50 menit)
+  dan diperbarui diam-diam; mode folder lokal SAF tetap tersedia dan
+  menjadi sumber aktif lagi bila pengguna memilih folder atau keluar Drive.
+- Syarat satu kali dari owner (lihat README): proyek Google Cloud dengan
+  Drive API aktif + OAuth client Android untuk paket
+  `com.tasirin.discserver` dan sidik jari SHA-1 sertifikat rilis —
+  tanpa itu Google menolak login.
+
 ## [0.1.0] - 2026-11-11
 
 ### Added

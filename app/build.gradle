@@ -55,4 +55,7 @@ android {
 
 dependencies {
     implementation 'androidx.documentfile:documentfile:1.0.1'
+    // Login Google Drive (AuthorizationClient di Google Play services) —
+    // kebutuhan nyata atas perintah owner 2026-11-30: sumber game dari Drive.
+    implementation 'com.google.android.gms:play-services-auth:21.2.0'
 }

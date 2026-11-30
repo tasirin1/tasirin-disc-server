@@ -109,6 +109,41 @@
             android:textColor="@color/abu_teks"
             android:textSize="13sp" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnDrive"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:backgroundTint="@color/biru_utama"
+                android:text="Login Google Drive"
+                android:textColor="@color/putih" />
+
+            <Button
+                android:id="@+id/btnDriveKeluar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="8dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/biru_muda"
+                android:text="Keluar Drive"
+                android:textColor="@color/biru_teks" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvDrive"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Google Drive: belum login"
+            android:textColor="@color/abu_teks"
+            android:textSize="13sp" />
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -173,7 +208,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="1. Dua perangkat harus satu WiFi yang sama.\n2. Di perangkat ini: pilih folder berisi ISO/CSO/CHD, lalu ketuk Mulai Server.\n3. Di PPSSPP perangkat lain: Settings → Tools → Remote Disc Streaming → Browse games. Game di sini harusnya muncul sendiri.\n4. Bila tidak muncul: di layar Remote Disc Streaming PPSSPP, buka Settings, aktifkan konfigurasi manual, lalu isi alamat IP dan port persis seperti tertulis di kartu status di atas.\n5. Biar loading enteng, di PPSSPP ubah Settings → System → I/O timing method ke Host."
+                android:text="1. Dua perangkat harus satu WiFi yang sama.\n2. Di perangkat ini: pilih folder berisi ISO/CSO/CHD, atau ketuk Login Google Drive untuk mengambil game dari Drive, lalu ketuk Mulai Server.\n3. Di PPSSPP perangkat lain: Settings → Tools → Remote Disc Streaming → Browse games. Game di sini harusnya muncul sendiri.\n4. Bila tidak muncul: di layar Remote Disc Streaming PPSSPP, buka Settings, aktifkan konfigurasi manual, lalu isi alamat IP dan port persis seperti tertulis di kartu status di atas.\n5. Biar loading enteng, di PPSSPP ubah Settings → System → I/O timing method ke Host.\n6. Sumber Drive butuh internet di perangkat ini, dan loading game bisa lebih lambat daripada berkas lokal."
                 android:textColor="@color/biru_gelap"
                 android:textSize="13sp" />
         </LinearLayout>

@@ -22,6 +22,31 @@ Di perangkat server (aplikasi ini):
 3. Biarkan aplikasi ini terbuka — server berjalan sebagai layanan latar depan
    (ada notifikasi tetap selama server hidup).
 
+### Sumber Google Drive (opsional)
+
+Selain folder lokal, game juga bisa diambil dari **Google Drive**:
+
+1. Ketuk **Login Google Drive** dan setujui izin **baca-saja**
+   (`drive.readonly` — aplikasi tidak bisa mengubah berkasmu).
+2. Daftar game dari Drive-mu muncul (termasuk yang di dalam folder);
+   ketuk **Mulai Server** seperti biasa. Isi berkas diambil per potongan
+   dari Drive saat game dibaca — tidak diunduh utuh, tapi perangkat server
+   **butuh internet** dan loading bisa lebih lambat daripada berkas lokal.
+3. **Keluar Drive** mengembalikan sumber ke folder lokal.
+
+Syarat satu kali (dilakukan pemilik aplikasi di
+[Google Cloud Console](https://console.cloud.google.com/), gratis):
+
+1. Buat proyek → aktifkan **Google Drive API**.
+2. Buat **OAuth client ID tipe Android**: package name
+   `com.tasirin.discserver`, sidik jari sertifikat SHA-1 rilis:
+   `EC:1D:1E:49:27:FC:03:4B:7D:B2:E4:CA:F1:D0:BE:8A:C6:41:90:57`.
+3. Di layar persetujuan OAuth, tambahkan akunmu sebagai *test user*
+   (atau publikasikan aplikasinya).
+
+Tanpa langkah itu Google menolak login — itu aturan Google untuk semua
+aplikasi yang mengakses Drive, bukan batas aplikasi ini.
+
 Di perangkat yang main (PPSSPP):
 
 1. Pastikan satu WiFi/LAN yang sama dengan perangkat server.
