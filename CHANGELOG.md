@@ -5,6 +5,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-30
+
 ### Fixed
 
 - **Streaming Drive masih lag sesudah cache v0.2.1** (laporan owner
