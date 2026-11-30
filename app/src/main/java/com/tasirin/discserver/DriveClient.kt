@@ -100,16 +100,17 @@ object DriveClient {
         akhir: Long
     ): ByteArray? {
         val conn = bukaRange(token, fileId, awal, akhir) ?: return null
+        var masuk: java.io.InputStream? = null
         try {
             val panjang = (akhir - awal + 1).toInt()
-            val masuk = conn.inputStream
+            masuk = conn.inputStream
             val buf = ByteArray(16 * 1024)
             // Drive kadang menjawab 200 (berkas utuh) alih-alih 206:
             // lewati dulu byte sebelum awal.
             if (conn.responseCode == 200) {
                 var lewati = awal
                 while (lewati > 0) {
-                    val baca = masuk.read(buf, 0, minOf(buf.size.toLong(), lewati).toInt())
+                    val baca = masuk!!.read(buf, 0, minOf(buf.size.toLong(), lewati).toInt())
                     if (baca < 0) return null
                     lewati -= baca
                 }
@@ -117,7 +118,7 @@ object DriveClient {
             val keluar = java.io.ByteArrayOutputStream(panjang)
             var sisa = panjang
             while (sisa > 0) {
-                val baca = masuk.read(buf, 0, minOf(buf.size, sisa))
+                val baca = masuk!!.read(buf, 0, minOf(buf.size, sisa))
                 if (baca < 0) break
                 keluar.write(buf, 0, baca)
                 sisa -= baca
@@ -127,8 +128,12 @@ object DriveClient {
         } catch (e: Exception) {
             return null
         } finally {
+            // JANGAN disconnect(): aliran yang dibaca habis + ditutup
+            // membuat sambungan HTTPS dikembalikan ke kumpulan dan bisa
+            // dipakai ulang blok berikutnya (hemat jabat tangan TLS —
+            // ikut menyumbang lag di v0.2.0/v0.2.1).
             try {
-                conn.disconnect()
+                masuk?.close()
             } catch (e: Exception) {
                 // Abaikan.
             }

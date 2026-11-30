@@ -5,6 +5,18 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Streaming Drive masih lag sesudah cache v0.2.1** (laporan owner
+  2026-11-30: "mendingan dikit, masih lag"). Dua penyebab tersisa
+  diobati: (1) unduhan blok di v0.2.1 tetap serial — kini blok yang
+  diminta memicu **prefetch paralel 4 blok berikutnya** (4 sambungan
+  Drive bersamaan) dan unduhan tidak lagi memegang kunci cache selama
+  mengunduh (penunggu blok sama menunggu satu hasil yang sama);
+  (2) sambungan HTTPS ke Drive kini **dipakai ulang** antarblok
+  (aliran ditutup, bukan `disconnect()`) sehingga tak ada jabat tangan
+  TLS baru per blok. Mode folder lokal tidak berubah.
+
 ## [0.2.1] - 2026-11-30
 
 ### Fixed
